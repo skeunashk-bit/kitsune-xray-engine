@@ -170,8 +170,14 @@ struct CCC_KxrStatus : public IConsole_Command
     }
 };
 
+// Compatibility with mods made for the original engine: the multiplayer variable sv_fraglimit
+// does not exist in OGSR, but SoC mods use it with bind_console to get their own hotkeys
+// (for example quick slots on F1-F5 and the faction PDA on Home).
+static int g_kxr_sv_fraglimit = 10;
+
 void kitsune_register_console_commands()
 {
+    CMD4(CCC_Integer, "sv_fraglimit", &g_kxr_sv_fraglimit, 0, 100000);
     CMD1(CCC_KxrLua, "kxr_lua");
     CMD1(CCC_KxrReload, "kxr_reload");
     CMD1(CCC_KxrStatus, "kxr_status");
