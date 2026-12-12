@@ -255,7 +255,7 @@ void CInifile::Load(IReader* F, LPCSTR path, BOOL allow_dup_sections, const CIni
 
         if (str[0] && (str[0] == '#') && strstr(str, "#include"))
         {
-            VERIFY(bReadOnly, "Allow for readonly mode only.");
+            VERIFY(bReadOnly,"Allow for readonly mode only.");
 
             string64 inc_name;
             R_ASSERT(path && path[0]);

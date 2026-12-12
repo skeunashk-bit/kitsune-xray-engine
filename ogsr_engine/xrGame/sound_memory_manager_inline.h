@@ -8,6 +8,16 @@
 
 #pragma once
 
+#ifndef KXR_ERASE_DESTROYED_DEFINED
+#define KXR_ERASE_DESTROYED_DEFINED
+// clang: deferred instantiation (the object type may be incomplete at this point)
+template <typename C>
+void kxr_erase_destroyed(C& c)
+{
+    c.erase(std::remove_if(c.begin(), c.end(), [](const auto& obj) { return obj.m_object->getDestroy(); }), c.end());
+}
+#endif
+
 IC CSoundMemoryManager::CSoundMemoryManager(CCustomMonster* object, CAI_Stalker* stalker, CSound_UserDataVisitor* visitor)
 {
     VERIFY(object);
@@ -23,7 +33,7 @@ IC CSoundMemoryManager::CSoundMemoryManager(CCustomMonster* object, CAI_Stalker*
 
 IC const CSoundMemoryManager::SOUNDS& CSoundMemoryManager::objects() const
 {
-    m_sounds->erase(std::remove_if(m_sounds->begin(), m_sounds->end(), [](const auto& obj) { return obj.m_object->getDestroy(); }), m_sounds->end());
+    kxr_erase_destroyed(*m_sounds);
     return *m_sounds;
 }
 

@@ -372,8 +372,15 @@ struct damn_keys_filter
     }
 };
 
+XRCORE_API void kxr_boot_log(const char* fmt, ...);
+
 int APIENTRY WinMain_impl(HINSTANCE hInstance, HINSTANCE hPrevInstance, char* lpCmdLine, int nCmdShow)
 {
+    {
+        char cwd[MAX_PATH] = {};
+        GetCurrentDirectoryA(MAX_PATH, cwd);
+        kxr_boot_log("Kitsune X-Ray Engine start, cmd=[%s] cwd=[%s]", lpCmdLine, cwd);
+    }
     HANDLE hCheckPresenceMutex = INVALID_HANDLE_VALUE;
     if (!strstr(lpCmdLine, "-multi_instances"))
     { // Check for another instance
@@ -393,11 +400,15 @@ int APIENTRY WinMain_impl(HINSTANCE hInstance, HINSTANCE hPrevInstance, char* lp
         {
             // Already running
             CloseHandle(hCheckPresenceMutex);
+            kxr_boot_log("another S.T.A.L.K.E.R. instance is running (mutex STALKER-SoC) - exit");
+            MessageBoxA(nullptr, "S.T.A.L.K.E.R. is already running (another xrEngine.exe or XR_3DA.exe process).\nClose it in Task Manager and start again.", "Kitsune X-Ray Engine", MB_OK | MB_ICONWARNING);
             return 0;
         }
     }
 
+    kxr_boot_log("debug init");
     Debug._initialize();
+    kxr_boot_log("splash");
 
     // SetThreadAffinityMask		(GetCurrentThread(),1);
 
@@ -415,7 +426,9 @@ int APIENTRY WinMain_impl(HINSTANCE hInstance, HINSTANCE hPrevInstance, char* lp
         sscanf(strstr(lpCmdLine, fsgame_ltx_name) + sz, "%[^ ] ", fsgame);
     }
 
+    kxr_boot_log("core init");
     Core._initialize("xray", NULL, TRUE, fsgame[0] ? fsgame : NULL);
+    kxr_boot_log("settings");
     InitSettings();
 
     // Adjust player & computer name for Asian
@@ -429,11 +442,14 @@ int APIENTRY WinMain_impl(HINSTANCE hInstance, HINSTANCE hPrevInstance, char* lp
         damn_keys_filter filter;
         (void)filter;
 
+        kxr_boot_log("engine init");
         InitEngine();
         InitInput();
         InitConsole();
+        kxr_boot_log("external (render, game)");
 
         Engine.External.Initialize();
+        kxr_boot_log("startup");
         Console->Execute("stat_memory");
         Startup();
         Core._destroy();

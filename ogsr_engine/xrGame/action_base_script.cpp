@@ -13,6 +13,7 @@
 using namespace luabind;
 
 
+template <>
 void CActionBase<CScriptGameObject>::script_register(lua_State* L)
 {
     module(L)[class_<CScriptActionBase, CScriptActionWrapper>("action_base")

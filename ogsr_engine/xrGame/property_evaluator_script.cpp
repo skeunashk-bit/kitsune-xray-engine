@@ -14,6 +14,7 @@
 using namespace luabind;
 
 
+template <>
 void CPropertyEvaluator<CScriptGameObject>::script_register(lua_State* L)
 {
     module(L)[(class_<CScriptPropertyEvaluator, CScriptPropertyEvaluatorWrapper>("property_evaluator")

@@ -12,6 +12,7 @@
 using namespace luabind;
 
 
+template <>
 void CScriptFcolor::script_register(lua_State* L)
 {
     module(L)[class_<Fcolor>("fcolor")

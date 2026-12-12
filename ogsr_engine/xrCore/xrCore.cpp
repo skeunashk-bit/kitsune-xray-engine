@@ -2,6 +2,8 @@
 //
 #include "stdafx.h"
 
+XRCORE_API void kxr_boot_log(const char* fmt, ...);
+
 #include <mmsystem.h>
 #include <objbase.h>
 #include <winternl.h>
@@ -68,7 +70,9 @@ void xrCore::_initialize(LPCSTR _ApplicationName, LogCallback cb, BOOL init_fs,
         if (nullptr != strstr(Core.Params, "-file_activity"))
             flags |= CLocatorAPI::flDumpFileActivity;
 
+        kxr_boot_log("FS init, fsltx=%s, cwd-based", fs_fname ? fs_fname : "(default)");
         FS._initialize(flags, fs_fname);
+        kxr_boot_log("FS ready");
 
         Msg("[OGSR Engine (%s)] build date: [" __DATE__ " " __TIME__ "]",
             GetBuildConfiguration());

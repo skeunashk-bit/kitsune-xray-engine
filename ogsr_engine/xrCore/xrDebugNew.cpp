@@ -29,8 +29,11 @@ static bool open_log()
 
 extern bool OnMainThread();
 
+XRCORE_API void kxr_boot_log(const char* fmt, ...);
+
 static void ShowErrorMessage(const char* msg, const bool show_msg = false)
 {
+    kxr_boot_log("FATAL: %s", msg ? msg : "?");
     extern void LogD3D11DebugMessages();
     LogD3D11DebugMessages();
 
@@ -385,8 +388,39 @@ static void format_message(char* buffer, const size_t& buffer_size)
 extern "C" LONG __asan_unhandled_exception_filter(PEXCEPTION_POINTERS info);
 #endif
 
+XRCORE_API void kxr_boot_log(const char* fmt, ...);
+
 static LONG WINAPI UnhandledFilter(PEXCEPTION_POINTERS pExceptionInfo)
 {
+    {
+        const auto* er = pExceptionInfo->ExceptionRecord;
+        HMODULE mod = nullptr;
+        GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)er->ExceptionAddress, &mod);
+        char mname[MAX_PATH] = "?";
+        if (mod)
+            GetModuleFileNameA(mod, mname, MAX_PATH);
+        kxr_boot_log("UNHANDLED EXCEPTION code=0x%08X addr=%p module=%s rva=0x%llX info0=0x%llX info1=0x%llX", er->ExceptionCode, er->ExceptionAddress, mname,
+                     (unsigned long long)((const char*)er->ExceptionAddress - (const char*)mod), (unsigned long long)(er->NumberParameters > 0 ? er->ExceptionInformation[0] : 0),
+                     (unsigned long long)(er->NumberParameters > 1 ? er->ExceptionInformation[1] : 0));
+        const auto* c = pExceptionInfo->ContextRecord;
+        kxr_boot_log("  rip=%llX rsp=%llX rax=%llX rcx=%llX rdx=%llX", c->Rip, c->Rsp, c->Rax, c->Rcx, c->Rdx);
+        // a few return addresses from the stack (rva in xrEngine.exe) for the map file
+        const HMODULE exe = GetModuleHandleA(nullptr);
+        const unsigned long long* sp = (const unsigned long long*)c->Rsp;
+        int found = 0;
+        for (int i = 0; i < 512 && found < 24; i++)
+        {
+            unsigned long long v = 0;
+            if (IsBadReadPtr(sp + i, 8))
+                break;
+            v = sp[i];
+            if (v > (unsigned long long)exe && v < (unsigned long long)exe + 0x3000000)
+            {
+                kxr_boot_log("  stack rva=0x%llX", v - (unsigned long long)exe);
+                found++;
+            }
+        }
+    }
 #ifdef __SANITIZE_ADDRESS__
     // In ASan builds, delegate to the ASan exception filter.
     LONG status = __asan_unhandled_exception_filter(pExceptionInfo);

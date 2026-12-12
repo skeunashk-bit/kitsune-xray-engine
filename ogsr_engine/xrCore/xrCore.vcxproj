@@ -171,6 +171,7 @@
     <ClCompile Include="file_stream_reader.cpp" />
     <ClCompile Include="xrMemory.cpp" />
     <ClCompile Include="xrDebugNew.cpp" />
+    <ClCompile Include="kitsune_boot.cpp" />
     <ClCompile Include="crc32.cpp" />
     <ClCompile Include="xrsharedmem.cpp" />
     <ClCompile Include="xrstring.cpp" />

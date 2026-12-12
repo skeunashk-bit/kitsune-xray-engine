@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "embedded_editor_game.h"
 #include "imgui.h"
+#include "embedded_editor_kitsune.h"
 
 //-- main rt game rt
 void CImGuiGameWnd::Render()
@@ -24,6 +25,9 @@ void CImGuiGameWnd::Render()
     }
 
     ::Render->DrawMainRTTexture(imgSize.x, imgSize.y);
+    g_kxr_game_rect_min.set(ImGui::GetItemRectMin().x, ImGui::GetItemRectMin().y);
+    g_kxr_game_rect_max.set(ImGui::GetItemRectMax().x, ImGui::GetItemRectMax().y);
+    g_kxr_game_rect_valid = true;
 
     ImGui::End();
 }

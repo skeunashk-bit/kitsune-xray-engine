@@ -13,6 +13,7 @@
 using namespace luabind;
 
 
+template <>
 void CScriptSoundType::script_register(lua_State* L)
 {
     module(L)[(class_<enum_exporter<ESoundTypes>>("snd_type")

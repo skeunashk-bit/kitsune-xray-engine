@@ -227,6 +227,7 @@ namespace luabind
 				mutable bool m_called;
 			};
 
+		template<typename...> struct kxr_dependent_void { using type = void; };
 		// if the proxy_member_caller returns void
 			template<typename... Ts>
 			class proxy_functor_void_caller
@@ -345,7 +346,7 @@ namespace luabind
 
 			private:
 
-				luabind::functor<void>* m_func;
+				luabind::functor<typename kxr_dependent_void<Ts...>::type>* m_func;
 				tuple_t m_args;
 				mutable bool m_called;
 			};

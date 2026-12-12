@@ -35,6 +35,7 @@ ClientID r_clientID(NET_Packet* self)
 extern u16 script_server_object_version();
 
 
+template <>
 void CScriptNetPacket::script_register(lua_State* L)
 {
     module(L)[(def("script_server_object_version", &script_server_object_version),

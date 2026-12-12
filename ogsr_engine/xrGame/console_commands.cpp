@@ -1559,6 +1559,8 @@ public:
     }
 };
 
+void kitsune_register_console_commands();
+
 void CCC_RegisterCommands()
 {
     CMD1(CCC_MemStats, "stat_memory");
@@ -1733,6 +1735,7 @@ void CCC_RegisterCommands()
     CMD3(CCC_Mask, "g_music_tracks", &psActorFlags, AF_MUSIC_TRACKS);
 
     CMD1(CCC_LuaHelp, "lua_help");
+    kitsune_register_console_commands();
 
     CMD3(CCC_Mask, "g_zones_dbg", &psActorFlags, AF_ZONES_DBG);
     CMD3(CCC_Mask, "g_vertex_dbg", &psActorFlags, AF_VERTEX_DBG);

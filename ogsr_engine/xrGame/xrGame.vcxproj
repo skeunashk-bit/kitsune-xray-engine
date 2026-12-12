@@ -1949,6 +1949,9 @@
     <ClCompile Include="EffectorShotX.cpp" />
     <ClCompile Include="EffectorZoomInertion.cpp" />
     <ClCompile Include="GamePersistent.cpp" />
+    <ClCompile Include="kitsune_bridge.cpp" />
+    <ClCompile Include="kitsune_tools.cpp" />
+    <ClCompile Include="embedded_editor\embedded_editor_kitsune.cpp" />
     <ClCompile Include="Level.cpp" />
     <ClCompile Include="Level_input.cpp" />
     <ClCompile Include="Level_load.cpp" />

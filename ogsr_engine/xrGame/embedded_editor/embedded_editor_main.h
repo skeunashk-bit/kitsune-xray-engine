@@ -1,6 +1,8 @@
 #pragma once
 #include "embedded_editor_window.h"
 
+class CImGuiKxrLevelEditorWnd;
+
 
 enum class EditorStage
 {
@@ -58,6 +60,7 @@ private:
 
     //-- idk how good is this 
     xr_vector<CImGuiEditorWnd*> m_Windows;
+    CImGuiKxrLevelEditorWnd* m_LevelEditor{};
 };
 
 

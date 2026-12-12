@@ -8,6 +8,16 @@
 
 #pragma once
 
+#ifndef KXR_ERASE_DESTROYED_DEFINED
+#define KXR_ERASE_DESTROYED_DEFINED
+// clang: deferred instantiation (the object type may be incomplete at this point)
+template <typename C>
+void kxr_erase_destroyed(C& c)
+{
+    c.erase(std::remove_if(c.begin(), c.end(), [](const auto& obj) { return obj.m_object->getDestroy(); }), c.end());
+}
+#endif
+
 IC CHitMemoryManager::CHitMemoryManager(CCustomMonster* object, CAI_Stalker* stalker)
 {
     VERIFY(object);
@@ -20,7 +30,7 @@ IC CHitMemoryManager::CHitMemoryManager(CCustomMonster* object, CAI_Stalker* sta
 
 IC const CHitMemoryManager::HITS& CHitMemoryManager::objects() const
 {
-    m_hits->erase(std::remove_if(m_hits->begin(), m_hits->end(), [](const auto& obj) { return obj.m_object->getDestroy(); }), m_hits->end());
+    kxr_erase_destroyed(*m_hits);
     return *m_hits;
 }
 

@@ -60,7 +60,7 @@ void CGrenade::net_Destroy()
     if (m_destroy_callback)
     {
         m_destroy_callback(this);
-        m_destroy_callback = nullptr;
+        m_destroy_callback.clear();
     }
 
     inherited::net_Destroy();
@@ -158,7 +158,7 @@ void CGrenade::Destroy()
     if (m_destroy_callback)
     {
         m_destroy_callback(this);
-        m_destroy_callback = nullptr;
+        m_destroy_callback.clear();
     }
 
     FindNormal(normal);

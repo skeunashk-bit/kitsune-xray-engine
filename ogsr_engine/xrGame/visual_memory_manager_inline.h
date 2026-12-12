@@ -8,9 +8,19 @@
 
 #pragma once
 
+#ifndef KXR_ERASE_DESTROYED_DEFINED
+#define KXR_ERASE_DESTROYED_DEFINED
+// clang: deferred instantiation (the object type may be incomplete at this point)
+template <typename C>
+void kxr_erase_destroyed(C& c)
+{
+    c.erase(std::remove_if(c.begin(), c.end(), [](const auto& obj) { return obj.m_object->getDestroy(); }), c.end());
+}
+#endif
+
 IC const CVisualMemoryManager::VISIBLES& CVisualMemoryManager::objects() const
 {
-    m_objects->erase(std::remove_if(m_objects->begin(), m_objects->end(), [](const auto& obj) { return obj.m_object->getDestroy(); }), m_objects->end());
+    kxr_erase_destroyed(*m_objects);
     return *m_objects;
 }
 

@@ -54,6 +54,7 @@ void one(T* self)
 }
 
 
+template <>
 void CScriptFlags::script_register(lua_State* L)
 {
     module(L)[(class_<Flags8>("flags8")

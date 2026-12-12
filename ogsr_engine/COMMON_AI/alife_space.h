@@ -165,7 +165,7 @@ IC EHitType g_tfString2HitType(LPCSTR caHitType)
     return (eHitTypeMax);
 #endif
 }
-xr_token hit_types_token[];
+extern xr_token hit_types_token[];
 
 IC LPCSTR g_cafHitType2String(EHitType tHitType) { return get_token_name(hit_types_token, tHitType); }
 

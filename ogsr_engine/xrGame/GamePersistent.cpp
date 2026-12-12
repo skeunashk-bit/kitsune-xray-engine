@@ -459,7 +459,7 @@ void CGamePersistent::start_logo_intro()
 {
     if (!strstr(Core.Params, "-intro"))
     {
-        m_intro_event = 0;
+        m_intro_event.clear();
         Console->Show();
         Console->Execute("main_menu on");
         return;
@@ -481,7 +481,7 @@ void CGamePersistent::update_logo_intro()
 {
     if (m_intro && (false == m_intro->IsActive()))
     {
-        m_intro_event = 0;
+        m_intro_event.clear();
         xr_delete(m_intro);
         Console->Execute("main_menu on");
     }
@@ -504,11 +504,11 @@ void CGamePersistent::start_game_intro()
 void CGamePersistent::update_game_intro()
 {
     if (!m_intro)
-        m_intro_event = 0;
+        m_intro_event.clear();
     else if (!m_intro->IsActive())
     {
         xr_delete(m_intro);
-        m_intro_event = 0;
+        m_intro_event.clear();
     }
 }
 
@@ -517,8 +517,12 @@ extern CUISequencer* g_tutorial;
 extern CUISequencer* g_tutorial2;
 extern bool RESET_SECTORS_HACK;
 
+namespace kitsune { void on_frame(bool loading); }
+
 void CGamePersistent::OnFrame()
 {
+    kitsune::on_frame(load_screen_renderer.b_registered || Device.dwPrecacheFrame != 0);
+
     if (g_tutorial2)
     {
         g_tutorial2->Destroy();

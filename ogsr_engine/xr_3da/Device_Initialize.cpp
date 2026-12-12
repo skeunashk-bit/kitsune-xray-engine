@@ -68,7 +68,7 @@ void CRenderDevice::Initialize()
 
         // Create the render window
         m_hWnd = CreateWindowEx(WS_EX_TOPMOST,
-            wndclass, "OGSR Engine", m_dwWindowStyle,
+            wndclass, "Kitsune X-Ray Engine (OGSR)", m_dwWindowStyle,
             /*rc.left, rc.top, */ CW_USEDEFAULT, CW_USEDEFAULT, (rc.right - rc.left), (rc.bottom - rc.top), 0L, 0, hInstance, 0L);
         gGameWindow = m_hWnd;
 

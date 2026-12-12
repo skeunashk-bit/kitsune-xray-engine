@@ -26,8 +26,8 @@ BEGIN
             VALUE "CompanyName", "https://github.com/OGSR"
             VALUE "LegalCopyright", "OGSR © " BUILD_YEAR
 #ifdef APPVEYOR_BUILD_VERSION
-            VALUE "FileDescription", "OGSR Engine x64 v." APPVEYOR_BUILD_VERSION " (" CONFIGURATION_GA ") from repo: " APPVEYOR_REPO_NAME ". Build date: " BUILD_DATE " " BUILD_TIME
-            VALUE "ProductName", "OGSR Engine x64 (" CONFIGURATION_GA ")"
+            VALUE "FileDescription", "Kitsune X-Ray Engine x64 (OGSR) " APPVEYOR_BUILD_VERSION ". Build date: " BUILD_DATE
+            VALUE "ProductName", "Kitsune X-Ray Engine x64 (based on OGSR Engine)"
             VALUE "ProductVersion", APPVEYOR_BUILD_VERSION
 #else
             VALUE "FileDescription", "OGSR Engine x64 (build: " BUILD_DATE " " BUILD_TIME ")"

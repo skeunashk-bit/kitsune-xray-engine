@@ -62,3 +62,8 @@ void dx10StateCache<ID3DBlendState, D3D_BLEND_DESC>::CreateState(const D3D_BLEND
     Msg("ID3DBlendState #%d created.", m_StateArray.size());
 #endif //	DEBUG
 }
+
+// Kitsune (clang): explicit instantiation, MSVC emitted these implicitly
+template void dx10StateCache<ID3DRasterizerState, D3D_RASTERIZER_DESC>::ClearStateArray();
+template void dx10StateCache<ID3DDepthStencilState, D3D_DEPTH_STENCIL_DESC>::ClearStateArray();
+template void dx10StateCache<ID3DBlendState, D3D_BLEND_DESC>::ClearStateArray();

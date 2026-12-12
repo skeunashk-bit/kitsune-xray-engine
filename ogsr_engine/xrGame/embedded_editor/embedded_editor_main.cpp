@@ -20,6 +20,7 @@
 #include "embedded_editor_game.h"
 #include "embedded_editor_settings.h"
 #include "embedded_editor_ui3d.h"
+#include "embedded_editor_kitsune.h"
 
 #include "../Layers/xrRender/Debug/dxPixEvents.h"
 
@@ -60,6 +61,19 @@ CImGuiEditor::CImGuiEditor() {
 
     auto* settings_wnd = xr_new<CImGuiSettingsWnd>();
     m_Windows.push_back(settings_wnd);
+
+    // Kitsune X-Ray Engine tools
+    auto* kxr_console = xr_new<CImGuiKxrConsoleWnd>();
+    kxr_console->m_Opened = true;
+    m_Windows.push_back(kxr_console);
+    auto* kxr_inspector = xr_new<CImGuiKxrInspectorWnd>();
+    kxr_inspector->m_Opened = true;
+    m_Windows.push_back(kxr_inspector);
+    m_LevelEditor = xr_new<CImGuiKxrLevelEditorWnd>();
+    m_LevelEditor->m_Opened = true;
+    m_Windows.push_back(m_LevelEditor);
+    m_Windows.push_back(xr_new<CImGuiKxrDebuggerWnd>());
+    m_Windows.push_back(xr_new<CImGuiKxrHotReloadWnd>());
 }
 
 CImGuiEditor::~CImGuiEditor()
@@ -91,6 +105,11 @@ void CImGuiEditor::RenderDockSpace()
         ImGui::DockBuilderDockWindow("SoundEnv###SoundEnv", dock_id_left_bottom);
         ImGui::DockBuilderDockWindow("Demo Window", dock_id_left_bottom);
         ImGui::DockBuilderDockWindow("ImSettings###ImSettings", dock_id_left_bottom);
+        ImGui::DockBuilderDockWindow("Level Editor###KxrLevelEditor", dock_id_left_top);
+        ImGui::DockBuilderDockWindow("Inspector###KxrInspector", dock_id_left_bottom);
+        ImGui::DockBuilderDockWindow("Lua Console###KxrConsole", dock_id_left_bottom);
+        ImGui::DockBuilderDockWindow("Lua Debugger###KxrDebugger", dock_id_left_bottom);
+        ImGui::DockBuilderDockWindow("Hot Reload###KxrHotReload", dock_id_left_bottom);
         ImGui::DockBuilderFinish(dockspace_id);
     }
     ImGui::DockSpaceOverViewport(dockspace_id, viewport, 0);
@@ -101,7 +120,7 @@ void CImGuiEditor::RenderMenuBar()
     if (ImGui::BeginMainMenuBar())
     {
         float pos_tmp = ImGui::GetCursorPosX();
-        shared_str logo = "OGSR Editor (SHIFT + F10)";
+        shared_str logo = "Kitsune X-Ray Editor (SHIFT + F10)";
         ImGui::SetCursorPosX((ImGui::GetWindowSize().x - ImGui::CalcTextSize(logo.c_str()).x) * 0.5f);
         ImGui::Text(logo.c_str());
 
@@ -157,7 +176,10 @@ void CImGuiEditor::ShowEditor()
 
     for (auto& wnd : m_Windows)
         if (wnd->m_Opened)
-            wnd->Render();    
+            wnd->Render();
+
+    if (m_LevelEditor)
+        m_LevelEditor->DrawOverlay();
 }
 
 void CImGuiEditor::RenderDemoWindow() {
