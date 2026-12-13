@@ -76,9 +76,20 @@ void CUI::UIOnFrame()
 //--------------------------------------------------------------------
 #include "inventory.h"
 #include "huditem.h"
+
+bool CUI::Pda3DShown()
+{
+    auto gSP = smart_cast<CUIGameSP*>(pUIGame);
+    if (!gSP || !gSP->PdaMenu || !gSP->PdaMenu->IsShown())
+        return false;
+    return gSP->PdaMenu->Is3DPDAActive();
+}
+
 bool CUI::Render()
 {
-    if (GameIndicatorsShown() /*&& psHUD_Flags.is(HUD_DRAW | HUD_DRAW_RT)*/)
+    const bool pda3d = Pda3DShown();
+
+    if (GameIndicatorsShown() && !pda3d /*&& psHUD_Flags.is(HUD_DRAW | HUD_DRAW_RT)*/)
     {
         if (pUIGame)
             pUIGame->Render();
@@ -91,7 +102,7 @@ bool CUI::Render()
             item->OnDrawUI();
     }
 
-    if (psHUD_Flags.is(HUD_DRAW | HUD_DRAW_RT))
+    if (psHUD_Flags.is(HUD_DRAW | HUD_DRAW_RT) && !pda3d)
     {
         if (GameIndicatorsShown())
         {

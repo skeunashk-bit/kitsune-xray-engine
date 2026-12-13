@@ -44,6 +44,8 @@ public:
     void ShowGameIndicators();
     void HideGameIndicators();
     bool GameIndicatorsShown() { return m_bShowGameIndicators; };
+    // Kitsune: открыт 3D КПК — игровой HUD (полоски, миникарта, прицел, статики) не рисуется
+    bool Pda3DShown();
 
     void ShowCrosshair();
     void HideCrosshair();

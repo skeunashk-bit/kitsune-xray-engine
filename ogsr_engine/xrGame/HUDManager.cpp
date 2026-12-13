@@ -326,7 +326,7 @@ void CHUDManager::RenderUI()
     if (!b_online)
         return;
 
-    if (HUD().GetUI()->GameIndicatorsShown() /*&& psHUD_Flags.is(HUD_DRAW | HUD_DRAW_RT)*/)
+    if (HUD().GetUI()->GameIndicatorsShown() && !HUD().GetUI()->Pda3DShown() /*&& psHUD_Flags.is(HUD_DRAW | HUD_DRAW_RT)*/)
     {
         HitMarker.Render();
 
