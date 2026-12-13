@@ -54,6 +54,13 @@ public:
     CUIActorInfoWnd* UIActorInfo;
     CUIStalkersRankingWnd* UIStalkersRanking;
     CUIEventsWnd* UIEventsWnd;
+
+    // Kitsune: дополнительные вкладки КПК, наполняемые скриптом (kxr_pda.script).
+    // Кнопки вкладок после семи стандартных (pda.xml, <tab>) получают пустое окно-хозяин
+    // с размерами узла <script_tab>; при первом и каждом следующем открытии вызывается
+    // kxr_pda.on_tab_show(индекс, окно), при уничтожении КПК — kxr_pda.on_pda_destroy().
+    xr_vector<CUIWindow*> m_ScriptTabs;
+    CUIWindow* GetScriptTab(int idx);
     virtual void Reset();
 
 public:

@@ -31,6 +31,8 @@
 #include "player_hud.h"
 #include "../../xr_3da/XR_IOConsole.h"
 #include "inventory.h"
+#include "../script_engine.h"
+#include "../ai_space.h"
 
 #define PDA_XML "pda.xml"
 u32 g_pda_info_state = 0;
@@ -55,8 +57,27 @@ CUIPdaWnd::CUIPdaWnd()
     Init();
 }
 
+static void kxr_pda_call_destroy()
+{
+    // окно КПК уничтожается при выходе с уровня: скрипт забывает свои окна
+    if (!g_ai_space)
+        return;
+    luabind::functor<void> f;
+    if (ai().script_engine().functor("kxr_pda.on_pda_destroy", f))
+        f();
+}
+
 CUIPdaWnd::~CUIPdaWnd()
 {
+    if (m_pActiveDialog && UIMainPdaFrame)
+        UIMainPdaFrame->DetachChild(m_pActiveDialog);
+    m_pActiveDialog = nullptr;
+    if (!m_ScriptTabs.empty())
+        kxr_pda_call_destroy();
+    for (auto& w : m_ScriptTabs)
+        delete_data(w);
+    m_ScriptTabs.clear();
+
     delete_data(UIMapWnd);
     delete_data(UIPdaContactsWnd);
     delete_data(UIEncyclopediaWnd);
@@ -151,7 +172,27 @@ void CUIPdaWnd::Init()
 
     m_pActiveSection = eptNoActiveTab;
 
+    // Kitsune: окна для дополнительных (скриптовых) вкладок
+    for (int i = eptEncyclopedia + 1; i < UITabControl->GetTabsCount(); ++i)
+    {
+        CUIWindow* host = xr_new<CUIWindow>();
+        if (uiXml.NavigateToNode("script_tab", 0))
+            xml_init.InitWindow(uiXml, "script_tab", 0, host);
+        else
+            host->Init(110, 90, 761, 475);
+        host->SetAutoDelete(false);
+        m_ScriptTabs.push_back(host);
+    }
+
     RearrangeTabButtons(UITabControl, m_sign_places_main);
+}
+
+CUIWindow* CUIPdaWnd::GetScriptTab(int idx)
+{
+    const int i = idx - (eptEncyclopedia + 1);
+    if (i < 0 || i >= (int)m_ScriptTabs.size())
+        return nullptr;
+    return m_ScriptTabs[i];
 }
 
 void CUIPdaWnd::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
@@ -401,10 +442,25 @@ void CUIPdaWnd::SetActiveSubdialog(EPdaTabs section)
         m_pActiveDialog = smart_cast<CUIWindow*>(UIEventsWnd);
         g_pda_info_state &= ~pda_section::quests;
         break;
-    default: Msg("not registered button identifier [%d]", UITabControl->GetActiveIndex());
+    default:
+        if (CUIWindow* host = GetScriptTab(section))
+        {
+            m_pActiveDialog = host;
+            break;
+        }
+        Msg("not registered button identifier [%d]", UITabControl->GetActiveIndex());
     }
+    if (!m_pActiveDialog)
+        return;
     UIMainPdaFrame->AttachChild(m_pActiveDialog);
     m_pActiveDialog->Show(true);
+
+    if (CUIWindow* host = GetScriptTab(section); host)
+    {
+        luabind::functor<void> f;
+        if (ai().script_engine().functor("kxr_pda.on_tab_show", f))
+            f((int)section, host);
+    }
 
     if (UITabControl->GetActiveIndex() != section)
         UITabControl->SetNewActiveTab(section);
@@ -544,6 +600,8 @@ void CUIPdaWnd::Reset()
         UIStalkersRanking->Reset();
     if (UIEventsWnd)
         UIEventsWnd->Reset();
+    for (auto& w : m_ScriptTabs)
+        w->Reset();
 }
 
 void RearrangeTabButtons(CUITabControl* pTab, xr_vector<Fvector2>& vec_sign_places)
