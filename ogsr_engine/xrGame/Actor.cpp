@@ -751,7 +751,7 @@ void CActor::g_Physics(Fvector& _accel, float jump, float dt)
         }
     }
 }
-float g_fov = 67.5f; // 75.0f - SWM
+float g_fov = 78.0f; // Kitsune: FOV по умолчанию 78 (было 67.5)
 
 float CActor::currentFOV()
 {
